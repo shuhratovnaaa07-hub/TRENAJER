@@ -483,7 +483,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 }
 
 </script>
-<div id="gate" hidden><div class="gbox"><div class="gm" id="gm"></div><h2 id="gt">Подпишись на канал 💜</h2><p id="gp">Тренажёр открыт для подписчиков канала <b>Ergasheva chem</b>. Подпишись — и сразу возвращайся решать варианты!</p><button class="btn" id="gsub">Подписаться на канал</button><button class="btn sec" id="gchk">Я подписался ✓</button><div class="gs" id="gs"></div></div></div>
+<div id="gate" hidden><div class="gbox"><div class="gm" id="gm"></div><h2 id="gt">Подпишись на канал 💜</h2><p id="gp">Тренажёр открыт для подписчиков канала <b>Ergasheva chem</b>. Подпишись — и сразу возвращайся решать варианты!</p><button class="btn" id="gsub">Подписаться на канал</button><button class="btn sec" id="gchk">Я подписался ✓</button><div class="gs" id="gs"></div><div style="margin-top:10px;font-size:11px;opacity:.45">проверка подписки · версия 3</div></div></div>
 <script>
 (function(){const GATE_URL='https://hidden-lake-c8a3ergasheva-gate.shuhratovnaaa07.workers.dev';if(!GATE_URL)return;
 const tg=window.Telegram&&Telegram.WebApp,g=document.getElementById('gate'),gs=document.getElementById('gs');
@@ -498,7 +498,7 @@ async function check(manual){if(!(tg&&tg.initData)){lock('bot');return}
  try{const r=await fetch(GATE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});const j=await r.json();
   if(j.ok&&j.member){unlock();return}
   lock();
-  if(j.ok){gs.textContent=manual?'Пока не вижу подписки 🙈 Подпишись и нажми ещё раз.':'';return}
+  if(j.ok||/member not found|user not found|participant/i.test(j.detail||'')){gs.textContent=manual?'Пока не вижу подписки 🙈 Подпишись и нажми ещё раз.':'';return}
   gs.textContent='Не удалось проверить подписку. Попробуй ещё раз через минуту. (код: '+(j.error||'?')+(j.detail?' — '+j.detail:'')+')'}
  catch(e){lock();gs.textContent='Нет связи с сервером проверки. Проверь интернет и нажми «Я подписался ✓» ещё раз.'}}
 document.getElementById('gsub').onclick=()=>open('https://t.me/ergasheva_chem');
