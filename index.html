@@ -203,7 +203,7 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
 .note{margin-top:12px;background:var(--card);border:1px dashed color-mix(in srgb,var(--acc,#7c5cd6) 45%,transparent)}.note .ntt{font-weight:700;margin-bottom:6px}.note p{margin:0 0 8px;font-size:14px;line-height:1.45;opacity:.9}.note .nbtn{display:inline-block;margin-top:4px;padding:9px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc,#7c5cd6) 14%,transparent);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
 .bsec{margin:0 0 6px;font-size:13px;color:var(--ac-ink);text-transform:uppercase;letter-spacing:.03em}
 .pdfn{font-size:12.5px;color:var(--mut);margin:8px 2px 0;text-align:center}
-#pdf,#pdf2{width:100%;margin-top:8px}
+#pdf2{width:100%;margin-top:8px}.pdfrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%}.pdfrow .btn{width:100%;padding-left:6px;padding-right:6px}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}</script>
 </head><body>
@@ -219,7 +219,7 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
   <li>Отмечайте трудные задания звёздочкой ☆, чтобы вернуться к ним.</li>
   <li>В открытых заданиях впишите число (запятая или точка — не важно) или выберите ответ кнопкой.</li>
   <li>Прогресс сохраняется в этом браузере — можно закрыть страницу и продолжить.</li></ul>
-  <div class="cta"><button class="btn" id="go">Начать вариант</button><button class="btn sec" id="cont" hidden>Продолжить решение</button><button class="btn sec" id="showres" hidden>Мой результат</button><button class="btn ghost" id="pdf">📄 Скачать вариант (PDF)</button></div><p class="pdfn">В файле — все задания, а в конце ответы и разборы. Удобно распечатать.</p></div>
+  <div class="cta"><button class="btn" id="go">Начать вариант</button><button class="btn sec" id="cont" hidden>Продолжить решение</button><button class="btn sec" id="showres" hidden>Мой результат</button><div class="pdfrow"><button class="btn ghost" id="pdf">📄 Вариант</button><button class="btn ghost" id="pdfr">📘 Разборы</button></div></div><p class="pdfn">PDF-файлы: «Вариант» — только задания для печати, «Разборы» — ключи и подробные решения.</p></div>
  <h2 class="sec">Варианты</h2><div class="vlist" id="vl"></div>
 </main>
 
@@ -236,7 +236,7 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
  <section class="card"><div class="score"><div class="ring" id="ring" style="--p:0"><div><b id="pc">0%</b><small>баллов</small></div></div>
   <div><div class="lv" id="lv"></div><div class="stats"><div class="stat"><b id="rp">0</b><span>баллов из <span id="rm"></span></span></div><div class="stat"><b id="rc">0</b><span>верных ответов</span></div><div class="stat"><b id="rt">0:00</b><span>время</span></div></div></div></div>
   <p class="disc">Уровень примерный: по доле набранных баллов. Настоящий сертификат считается по модели Раша. Ответы сверены с учебниками — источник указан в каждом разборе.</p>
-  <div class="cta"><button class="btn" id="again">Решить заново</button><button class="btn ghost" id="pdf2">📄 Скачать PDF с разборами</button><button class="btn sec" id="home">На главную</button></div></section>
+  <div class="cta"><button class="btn" id="again">Решить заново</button><button class="btn ghost" id="pdf2">📘 Скачать разборы (PDF)</button><button class="btn sec" id="home">На главную</button></div></section>
  <div class="flt" role="tablist"><button data-f="all" class="on">Все</button><button data-f="no">Ошибки</button><button data-f="ok">Верные</button><button data-f="skip">Без ответа</button></div>
  <div id="rl"></div>
 </main>
@@ -350,12 +350,13 @@ const SOON=[];
 const vname=v=>v.date.replace(/ г\.?/,'').replace(' · ',' · ');
 function vstat(v){try{const x=JSON.parse(localStorage.getItem('egchem2-'+v.id));if(x&&x.done){const P=x._P;return P!=null?'решён · '+P+'%':'решён'}if(x&&x.start)return'начат'}catch(e){}return'доступен'}
 function vlist(){$('vl').innerHTML=ALL.map((v,i)=>`<button class="${i===VI?'cur':''}" data-v="${i}">${vname(v)}<small>${vstat(v)}</small></button>`).join('')+SOON.map(s=>`<div>${s[0]}<small>${s[1]?s[1]+' · ':''}скоро</small></div>`).join('')}
-function dlPdf(){const v=ALL[VI],url=new URL(v.id+'.pdf',location.href).href,fn='Ergasheva_chem_'+v.id+'.pdf';
+const PDFV='20261223b';
+function dlPdf(r){const v=ALL[VI],url=new URL(v.id+(r?'_razbor':'')+'.pdf?v='+PDFV,location.href).href,fn='Ergasheva_chem_'+v.id+(r?'_razbory':'_variant')+'.pdf';
  const tg=window.Telegram&&Telegram.WebApp;
  try{if(tg&&tg.initData&&tg.downloadFile&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){tg.downloadFile({url,file_name:fn});say('Отправил файл на скачивание 📄 Подтверди в окне Telegram.','talk',4000);return}
  if(tg&&tg.initData&&tg.openLink){tg.openLink(url);return}}catch(e){}
- const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();say('Открываю PDF варианта 📄','talk',3000)}
-document.addEventListener('click',e=>{if(e.target.closest('#pdf,#pdf2'))dlPdf()});
+ const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();say(r?'Скачиваю разборы 📘':'Скачиваю вариант 📄','talk',3000)}
+document.addEventListener('click',e=>{if(e.target.closest('#pdf'))dlPdf(0);else if(e.target.closest('#pdfr,#pdf2'))dlPdf(1)});
 function setVar(i){VI=i;const v=ALL[i];Q=v.q;KEY='egchem2-'+v.id;try{localStorage.setItem('egchem-cur',v.id)}catch(e){}
  MAXP=Q.reduce((s,q)=>s+(q.bonus||q.type==='written'||(q.type==='mc'&&!q.k.length)?0:q.type==='mc'?pnum(q.pts):q.parts.reduce((a,p)=>a+p.pts,0)),0);$('maxp').textContent=fmt(MAXP);
  const QM=Q.filter(q=>!q.bonus),nm=QM.filter(q=>q.type==='mc').length,no=QM.length-nm,nb=Q.length-QM.length;$('nq').textContent=QM.length;$('mins').textContent=ALL[VI].mins?String(ALL[VI].mins):W2()?'100+80':'100';
