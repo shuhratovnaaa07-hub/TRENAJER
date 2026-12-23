@@ -211,6 +211,10 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
 .scb span{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid var(--ac);display:grid;place-items:center;font-weight:800;color:#fff}
 .scb.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}.scb.on span{background:var(--ok);border-color:var(--ok)}
 .scs{font-size:13px;color:var(--mut);margin:6px 2px 10px}.sendt{width:100%}.scbig{margin:6px 0 10px;font-size:15px}
+#gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate[hidden]{display:none}.gbox{max-width:420px;width:100%;text-align:center;background:var(--card);border-radius:24px;padding:22px 20px;box-shadow:0 10px 40px rgba(60,40,90,.12)}
+.gm{width:130px;height:160px;margin:0 auto 6px}.gm svg{width:100%;height:100%}.gbox h2{margin:6px 0 8px;font-size:21px}.gbox p{margin:0 0 16px;color:var(--mut);font-size:15px;line-height:1.45}
+.gbox .btn{width:100%;margin-top:8px}.gs{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--mut)}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}</script>
 </head><body>
@@ -478,4 +482,27 @@ window.claude?.hot?.snapshot?.(()=>Object.assign(S,{_vi:VI}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 
-</script></body></html>
+</script>
+<div id="gate" hidden><div class="gbox"><div class="gm" id="gm"></div><h2 id="gt">Подпишись на канал 💜</h2><p id="gp">Тренажёр открыт для подписчиков канала <b>Ergasheva chem</b>. Подпишись — и сразу возвращайся решать варианты!</p><button class="btn" id="gsub">Подписаться на канал</button><button class="btn sec" id="gchk">Я подписался ✓</button><div class="gs" id="gs"></div></div></div>
+<script>
+(function(){const GATE_URL='https://hidden-lake-c8a3ergasheva-gate.shuhratovnaaa07.workers.dev';if(!GATE_URL)return;
+const tg=window.Telegram&&Telegram.WebApp,g=document.getElementById('gate'),gs=document.getElementById('gs');
+try{document.getElementById('gm').innerHTML=mascotSVG('gate')}catch(e){}
+function open(u){try{if(tg&&tg.initData&&tg.openTelegramLink)return tg.openTelegramLink(u)}catch(e){}window.open(u,'_blank')}
+function lock(mode){g.hidden=false;document.body.style.overflow='hidden';
+ if(mode==='bot'){document.getElementById('gt').textContent='Откройте тренажёр через бота';document.getElementById('gp').innerHTML='Тренажёр работает внутри Telegram. Нажмите кнопку ниже и в боте — «Тренажёр».';
+  document.getElementById('gsub').textContent='Открыть бота';document.getElementById('gsub').onclick=()=>open('https://t.me/ergashevachem_test_bot/trenajor');document.getElementById('gchk').hidden=true}}
+function unlock(){g.hidden=true;document.body.style.overflow=''}
+async function check(manual){if(!(tg&&tg.initData)){lock('bot');return}
+ gs.textContent=manual?'Проверяю подписку…':'';
+ try{const r=await fetch(GATE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});const j=await r.json();
+  if(j.ok&&j.member){unlock();return}
+  if(j.ok&&!j.member){lock();gs.textContent=manual?'Пока не вижу подписки 🙈 Подпишись и нажми ещё раз.':'';return}
+  unlock()}catch(e){unlock()}}
+document.getElementById('gsub').onclick=()=>open('https://t.me/ergasheva_chem');
+document.getElementById('gchk').onclick=()=>check(true);
+g.hidden=false;check(false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!g.hidden)check(false)});
+})();
+</script>
+</body></html>
