@@ -497,8 +497,10 @@ async function check(manual){if(!(tg&&tg.initData)){lock('bot');return}
  gs.textContent=manual?'Проверяю подписку…':'';
  try{const r=await fetch(GATE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});const j=await r.json();
   if(j.ok&&j.member){unlock();return}
-  if(j.ok&&!j.member){lock();gs.textContent=manual?'Пока не вижу подписки 🙈 Подпишись и нажми ещё раз.':'';return}
-  unlock()}catch(e){unlock()}}
+  lock();
+  if(j.ok){gs.textContent=manual?'Пока не вижу подписки 🙈 Подпишись и нажми ещё раз.':'';return}
+  gs.textContent='Не удалось проверить подписку. Попробуй ещё раз через минуту. (код: '+(j.error||'?')+(j.detail?' — '+j.detail:'')+')'}
+ catch(e){lock();gs.textContent='Нет связи с сервером проверки. Проверь интернет и нажми «Я подписался ✓» ещё раз.'}}
 document.getElementById('gsub').onclick=()=>open('https://t.me/ergasheva_chem');
 document.getElementById('gchk').onclick=()=>check(true);
 g.hidden=false;check(false);
