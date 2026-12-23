@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ru"><head>
+<meta name="color-scheme" content="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ergasheva chem — тренажёр сертификата</title>
 <meta name="claude:search" content="Онлайн-тренажёр по химии для подготовки к Национальному сертификату Узбекистана: вариант 2 апреля 2023, 45 заданий (тест и открытые задачи), таймер, навигация, баллы, примерный уровень и подробный разбор каждого задания со ссылкой на учебник. Лавандовая гамма, бренд Ergasheva chem.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#F4ECDF,#1A1612);--card:light-dark(#FFFAF2,#241E19);--ink:light-dark(#2A2320,#F3ECE2);--mut:light-dark(#7A6E62,#B3A796);
---line:light-dark(#E6D9C4,#3A3029);--ac:#7B61D1;--ac-ink:light-dark(#5B43B5,#BFAEF4);--ac2:light-dark(#EFE5F3,#2E2638);
---ok:light-dark(#23804F,#5BCB8C);--okb:light-dark(#E5F2E4,#16301F);--bad:light-dark(#C9374F,#F08497);--badb:light-dark(#FBE4E2,#3A1820);
---warn:light-dark(#A86A00,#F2C46B);--warnb:light-dark(#FCEFD3,#33270F);--r:18px}
+:root{color-scheme:light;
+--bg:#F4ECDF;--card:#FFFAF2;--ink:#2A2320;--mut:#7A6E62;
+--line:#E6D9C4;--ac:#7B61D1;--ac-ink:#5B43B5;--ac2:#EFE5F3;
+--ok:#23804F;--okb:#E5F2E4;--bad:#C9374F;--badb:#FBE4E2;
+--warn:#A86A00;--warnb:#FCEFD3;--r:18px}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -21,7 +22,7 @@ sub,sup{font-size:.72em;line-height:0}
 [hidden]{display:none!important}
 /* header */
 .hdr{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
-.hdr img{width:46px;height:46px;border-radius:50%;border:3px solid var(--ac);padding:2px;background:var(--card);object-fit:cover}
+.hdr img{width:46px;height:46px;min-width:46px;flex:0 0 46px;aspect-ratio:1/1;box-sizing:border-box;border-radius:50%;border:3px solid var(--ac);padding:2px;background:var(--card);object-fit:cover}
 .brand{font-family:Unbounded,Inter,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}.brand span{color:var(--ac)}
 .hdr small{display:block;color:var(--mut);font-size:12.5px;letter-spacing:.04em}
 .chip{margin-left:auto;background:var(--ac);color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
@@ -204,6 +205,7 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
 .bsec{margin:0 0 6px;font-size:13px;color:var(--ac-ink);text-transform:uppercase;letter-spacing:.03em}
 .pdfn{font-size:12.5px;color:var(--mut);margin:8px 2px 0;text-align:center}
 #pdf2{width:100%;margin-top:8px}.pdfrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%}.pdfrow .btn{width:100%;padding-left:6px;padding-right:6px}
+.hdr>div{flex:1 1 auto;min-width:0}.hdr .chip{flex:0 0 auto}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}</script>
 </head><body>
