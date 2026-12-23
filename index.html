@@ -206,6 +206,11 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
 .pdfn{font-size:12.5px;color:var(--mut);margin:8px 2px 0;text-align:center}
 #pdf2{width:100%;margin-top:8px}.pdfrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%}.pdfrow .btn{width:100%;padding-left:6px;padding-right:6px}
 .hdr>div{flex:1 1 auto;min-width:0}.hdr .chip{flex:0 0 auto}
+.self{margin-top:14px;padding:14px;border-radius:16px;background:var(--card);border:1px dashed var(--ac)}.self h4{margin:0 0 4px}.self p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.scb{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;font-size:14.5px;color:inherit;cursor:pointer}
+.scb span{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid var(--ac);display:grid;place-items:center;font-weight:800;color:#fff}
+.scb.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}.scb.on span{background:var(--ok);border-color:var(--ok)}
+.scs{font-size:13px;color:var(--mut);margin:6px 2px 10px}.sendt{width:100%}.scbig{margin:6px 0 10px;font-size:15px}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>try{const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}</script>
 </head><body>
@@ -234,6 +239,7 @@ table.mt th{background:var(--ac2);font-weight:600;text-align:left}
  <div class="rtop"><div class="mw cert" id="mRes"></div><div class="bub" id="bRes"></div></div>
  <div class="certc" id="cert"></div>
  <div class="card reco" id="reco" hidden></div>
+ <div class="card note" id="wcard" hidden></div>
  <div class="card note" id="disc"><div class="ntt">🔍 Об ошибках</div><p>Мы тщательно сверяем каждое задание и ключ с учебниками, но в условиях, вариантах ответов или ключах всё же могут встречаться неточности.</p><p>Если вы заметили ошибку, пожалуйста, сообщите нам. Мы будем рады исправить её и вместе сделать платформу ещё лучше. Спасибо! 💜</p><a class="nbtn" href="https://t.me/Ergasheva_Xushnoza" target="_blank" rel="noopener">Сообщить об ошибке</a></div>
  <section class="card"><div class="score"><div class="ring" id="ring" style="--p:0"><div><b id="pc">0%</b><small>баллов</small></div></div>
   <div><div class="lv" id="lv"></div><div class="stats"><div class="stat"><b id="rp">0</b><span>баллов из <span id="rm"></span></span></div><div class="stat"><b id="rc">0</b><span>верных ответов</span></div><div class="stat"><b id="rt">0:00</b><span>время</span></div></div></div></div>
@@ -358,7 +364,18 @@ function dlPdf(r){const v=ALL[VI],url=new URL(v.id+(r?'_razbor':'')+'.pdf?v='+PD
  try{if(tg&&tg.initData&&tg.downloadFile&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){tg.downloadFile({url,file_name:fn});say('Отправил файл на скачивание 📄 Подтверди в окне Telegram.','talk',4000);return}
  if(tg&&tg.initData&&tg.openLink){tg.openLink(url);return}}catch(e){}
  const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();say(r?'Скачиваю разборы 📘':'Скачиваю вариант 📄','talk',3000)}
-document.addEventListener('click',e=>{if(e.target.closest('#pdf'))dlPdf(0);else if(e.target.closest('#pdfr,#pdf2'))dlPdf(1)});
+document.addEventListener('click',e=>{const sb=e.target.closest('[data-sc]');if(sb){const i=S.cur,s=scGet(i).slice();const k=+sb.dataset.sc;s[k]=!s[k];S.sc[i]=s;save();render();say(s[k]?'Отлично, отметил ✓':'Снял отметку','talk',1800);return}if(e.target.closest('.sendt')){sendTeacher();return}if(e.target.closest('#pdf'))dlPdf(0);else if(e.target.closest('#pdfr,#pdf2'))dlPdf(1)});
+const RUB=['Уравнения реакций записаны и уравнены верно','Количества веществ (моль) найдены верно','Масса, объём или концентрация рассчитаны верно','Получены ответы на все вопросы задания','Оформление: «дано», формулы, единицы измерения'];
+function scGet(i){S.sc=S.sc||{};return S.sc[i]||[]}
+function selfStat(){let c=0,n=0;Q.forEach((q,i)=>{if(q.p2&&!q.miss){n+=RUB.length;c+=scGet(i).filter(Boolean).length}});return{c,n,p:n?Math.round(c/n*100):0}}
+function selfHtml(i){const s=scGet(i);return`<div class="self"><h4>✍️ Самопроверка по решению-образцу</h4><p>Сравни свою тетрадь с разбором и отметь, что у тебя получилось:</p>${RUB.map((r,k)=>`<button class="scb ${s[k]?'on':''}" data-sc="${k}"><span>${s[k]?'✓':''}</span>${r}</button>`).join('')}<div class="scs">Отмечено ${s.filter(Boolean).length} из ${RUB.length}</div><button class="btn sec sendt">📤 Отправить решение учителю</button></div>`}
+function sendTeacher(){const st=selfStat(),v=ALL[VI];const msg=`Здравствуйте! Вариант: ${vname(v)}.\nТест: ${S._P!=null?S._P+'%':'—'}.\nПисьменная часть, самооценка: ${st.c} из ${st.n} (${st.p}%).\nОтправляю фото решения письменной части 👇`;
+ try{navigator.clipboard&&navigator.clipboard.writeText(msg)}catch(e){}
+ const url='https://t.me/Ergasheva_Xushnoza?text='+encodeURIComponent(msg);const tg=window.Telegram&&Telegram.WebApp;
+ try{if(tg&&tg.initData&&tg.openTelegramLink){tg.openTelegramLink(url)}else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}
+ say('Открываю чат с учителем 📤 Текст уже готов (и скопирован) — прикрепи фото тетради и отправь!','talk',6000)}
+function selfCard(){const el=$('wcard');if(!el)return;if(!W2()){el.hidden=true;return}const st=selfStat();el.hidden=false;
+ el.innerHTML=`<div class="ntt">✍️ Письменная часть</div><p>Решение письменной части тренажёр проверить не может — его оценивает учитель. Открой разбор заданий ${Q.filter(q=>q.p2).map(q=>q.n).join(', ')}, отметь самопроверку и отправь фото тетради.</p><div class="scbig">Самооценка: <b>${st.c} из ${st.n}</b> критериев · ${st.p}%</div><button class="btn sec sendt">📤 Отправить решение учителю</button>`}
 function setVar(i){VI=i;const v=ALL[i];Q=v.q;KEY='egchem2-'+v.id;try{localStorage.setItem('egchem-cur',v.id)}catch(e){}
  MAXP=Q.reduce((s,q)=>s+(q.bonus||q.type==='written'||(q.type==='mc'&&!q.k.length)?0:q.type==='mc'?pnum(q.pts):q.parts.reduce((a,p)=>a+p.pts,0)),0);$('maxp').textContent=fmt(MAXP);
  const QM=Q.filter(q=>!q.bonus),nm=QM.filter(q=>q.type==='mc').length,no=QM.length-nm,nb=Q.length-QM.length;$('nq').textContent=QM.length;$('mins').textContent=ALL[VI].mins?String(ALL[VI].mins):W2()?'100+80':'100';
@@ -392,6 +409,7 @@ function render(){const q=Q[S.cur],i=S.cur,rev=S.done,a=S.ans[i];let h=`<div cla
   if(pt.opts)return`<div class="part ${c}"><div class="pq"><b>${pt.l})</b> ${pt.q}</div><div class="opts ${pt.opts.some(o=>o.length>14)?'':'six'}">${pt.opts.map(o=>`<button class="opt ${v===o?(rev?(o===pt.ans?'right':'wrong'):'sel'):(rev&&o===pt.ans?'right':'')}" data-po="${pt.l}" data-ov="${o}" ${rev?'disabled':''}><span>${o}</span></button>`).join('')}</div>${vd}</div>`;
   return`<div class="part ${c}"><div class="pq"><b>${pt.l})</b> ${pt.q}</div><div class="inrow"><input inputmode="decimal" autocomplete="off" data-p="${pt.l}" value="${String(v).replace(/"/g,'&quot;')}" placeholder="ответ" ${rev?'disabled':''} aria-label="Ответ ${pt.l}"><span class="u">${pt.u}</span></div>${vd}</div>`}).join('')}
  if(rev)h+=`<div class="expl"><h4>Разбор</h4>${q.e}<div class="src">📖 ${q.src}</div></div>`;
+ if(rev&&q.p2&&!q.miss)h+=selfHtml(i);
  $('qq').innerHTML=h;$('fg').classList.toggle('on',!!S.fl[i]);$('fg').textContent=S.fl[i]?'★':'☆';$('pv').disabled=i===0;
  const AL=allowed(),last=i===AL[AL.length-1],st1=W2()&&!rev&&S.stage===1;$('nx').textContent=last?(rev?'К результату':st1?'К письменной части':'К сдаче'):'Дальше →';$('fin').textContent=rev?'Итог':st1?'Часть 2':'Сдать';$('pv').disabled=i===AL[0];if(rev)tick();grid()}
 function tick(){if(S.done){$('tm').textContent='Разбор';$('tm').classList.remove('low');return}if(S.mode!=='test')return;const two=W2()&&S.stage===2,lim=(two?80:(ALL[VI].mins||100))*60,st=two?S.start2:S.start;const left=Math.max(0,lim-Math.floor((Date.now()-st)/1000));$('tm').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('tm').classList.toggle('low',left<300);[[1800,'Осталось 30 минут. Ты отлично держишь темп 💪'],[600,'Осталось 10 минут! Проверь задания со звёздочкой ☆'],[300,'Последние 5 минут ⏳ Заполни пустые ответы!']].forEach(([s,m])=>{if(left===s)say(m,'talk',5000)});if(!left){if(W2()&&S.stage===1){say('Время тестовой части вышло — переходим к письменной ✍️','talk',3000);toStage2()}else{say('Время вышло! Сдаю вариант…','talk',2500);finish()}}}
@@ -404,7 +422,7 @@ function result(){let P=0,c=0;$('fm').hidden=true;const rows=Q.map((q,i)=>{const
  $('lv').textContent='Уровень ≈ '+(pc>=70?'A+':pc>=65?'A':pc>=60?'B+':pc>=55?'B':pc>=50?'C+':pc>=46?'C':'ниже C');
  const s=Math.round(((S.end||Date.now())-S.start)/1000);$('rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  const tag={ok:'верно',no:'ошибка',part:'частично',skip:'без ответа',void:'не оценивается'};
- celebrate(pc,P,rows);
+ celebrate(pc,P,rows);selfCard();
  $('rl').innerHTML=rows.filter(r=>F==='all'||(F==='no'&&(r.g.st==='no'||r.g.st==='part'))||F===r.g.st).map(r=>{const q=r.q,a=S.ans[r.i];let ya='';
   if(q.type==='mc')ya=`Ваш ответ: <b>${a==null?'—':L[a]}</b> · Верно: <b>${q.k.length?q.k.map(x=>L[x]).join(' или '):'—'}</b>`;
   else if(q.miss)ya='Задания нет в источнике';else if(q.type==='written')ya='Письменное задание — сравните решение с разбором';else ya=q.parts.map(pt=>`${pt.l}) ${a&&a[pt.l]?a[pt.l]:'—'} → <b>${typeof pt.ans==='number'?fmt(pt.ans):pt.ans}</b>`).join(' · ');
