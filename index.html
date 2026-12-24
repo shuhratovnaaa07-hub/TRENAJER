@@ -423,7 +423,7 @@ function finish(){$('csheet').hidden=true;S.done=true;S.end=Date.now();show('res
 let F='all';
 function result(){let P=0,c=0;$('fm').hidden=true;const rows=Q.map((q,i)=>{const g=grade(i);P+=g.p;if(g.st==='ok'&&!q.bonus)c++;return{q,i,g}});
  const pc=Math.round(P/MAXP*100);S._P=pc;save();$('pc').textContent=pc+'%';$('ring').style.setProperty('--p',pc);$('rp').textContent=fmt(P);$('rm').textContent=fmt(MAXP);$('rc').textContent=c+' / '+Q.filter(q=>!q.bonus).length;
- $('lv').textContent='Уровень ≈ '+(pc>=70?'A+':pc>=65?'A':pc>=60?'B+':pc>=55?'B':pc>=50?'C+':pc>=46?'C':'ниже C');
+ $('lv').textContent='Уровень ≈ '+(pc>=95?'A+':pc>=90?'A':pc>=85?'B+':pc>=80?'B':pc>=75?'C+':pc>=70?'C':'ниже C');
  const s=Math.round(((S.end||Date.now())-S.start)/1000);$('rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  const tag={ok:'верно',no:'ошибка',part:'частично',skip:'без ответа',void:'не оценивается'};
  celebrate(pc,P,rows);selfCard();
@@ -458,7 +458,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.p&&!S.done){
 function askFinish(){if(W2()&&S.stage===1){const AL=allowed(),left=AL.filter(i=>!answered(i)).length;$('csheet').querySelector('h3').textContent='Перейти к письменной части?';$('ctext').textContent=(left?`В тестовой части без ответа: ${left}. `:'Тестовая часть решена. ')+'Вернуться к тесту будет нельзя. На письменную часть — 80 минут.';$('cyes').textContent='Перейти';$('csheet').hidden=false;say('Уверен? После перехода к тесту не вернуться 🙂','talk',3500);return}$('csheet').querySelector('h3').textContent='Сдать вариант?';$('cyes').textContent='Сдать';const left=Q.filter((q,i)=>!answered(i)).length,fl=Object.values(S.fl).filter(Boolean).length;$('ctext').textContent=(left?`Без ответа: ${left}. `:'Все задания решены. ')+(fl?`Отмечено звёздочкой: ${fl}. `:'')+'После сдачи откроются ответы и разбор.';$('csheet').hidden=false;say(left?'Уверен? Осталось '+left+' без ответа. Проверь задания со ☆':'Всё решено! Сдаём? 🎓','talk',4000)}
 document.addEventListener('keydown',e=>{if(S.mode!=='test'&&S.mode!=='review')return;if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('nx').click();if(e.key==='ArrowLeft')$('pv').click();const k='abcdef'.indexOf(e.key.toLowerCase());if(k>=0){const o=document.querySelectorAll('.opt')[k];o&&o.click()}});
 let celebrated=0;
-function celebrate(pc,P,rows){const lv=pc>=70?'A+':pc>=65?'A':pc>=60?'B+':pc>=55?'B':pc>=50?'C+':pc>=46?'C':'—';
+function celebrate(pc,P,rows){const lv=pc>=95?'A+':pc>=90?'A':pc>=85?'B+':pc>=80?'B':pc>=75?'C+':pc>=70?'C':'—';
  const d=new Date(S.end||Date.now());const ds=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
  $('cert').innerHTML=`<div class="ct">СЕРТИФИКАТ</div><div class="cs">тренажёра Ergasheva chem · вариант ${vname(ALL[VI])}</div><div class="cl">${lv==='—'?pc+'%':lv}</div><div class="cp">${fmt(P)} из ${fmt(MAXP)} баллов${lv==='—'?'':' · '+pc+'%'}</div><div class="cf"><span>${ds}</span><span class="seal"><img src="${window.AV}" alt=""></span><span>Эргашева Х.</span></div>`;
  const bad={};rows.forEach(r=>{if(r.g.st!=='ok'){if(r.g.st==='void')return;const tp=r.q.top||'Повторение';bad[tp]=(bad[tp]||0)+(r.g.w-r.g.p)}});
